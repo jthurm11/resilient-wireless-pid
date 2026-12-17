@@ -2,7 +2,7 @@
 """
 scripts/test/telemetry_smoke_test.py
 Synthetic smoke test to validate InfluxDB v2 line protocol ingestion.
-Verifies asynchronous synchronous-write pipelines against active database buckets.
+Verifies synchronous line-protocol ingestion against active InfluxDB v2 buckets.
 """
 
 import argparse
@@ -99,7 +99,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--url",
-        default=os.getenv("INFLUXDB_URL", "http://localhost:8086"),
+        default=os.getenv("INFLUXDB_URL", "http://127.0.0.1:8086"),
         help="InfluxDB endpoint",
     )
     parser.add_argument(
