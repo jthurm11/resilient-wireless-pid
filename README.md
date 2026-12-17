@@ -64,6 +64,8 @@ The testbed is deployed and managed entirely through two automated lifecycle man
 
 ### Option A: Bare-Metal Hardware (Raspberry Pi Nodes)
 
+> (see the [Hardware Setup Guide](docs/development/hardware_setup_guide.md))
+
 Bootstrap directly on the physical nodes (automatically provisions hostnames, static `10.10.10.0/24` aliases, I2C/netem kernel overlays, status LEDs, and real-time systemd daemons):
 
 ```bash
@@ -97,6 +99,8 @@ cd resilient-wireless-pid
 * Teardown testbed and purge volumes: `./scripts/infra/virtual_manager.sh destroy`
 
 ### Observability Health Check
+
+> (see the [Telemetry UI Guide](docs/development/telemetry_ui_guide.md)) 
 
 The InfluxDB v2 and Grafana telemetry stack is automatically deployed via the lifecycle managers. To inspect container bindings or execute a synthetic smoke test:
 
