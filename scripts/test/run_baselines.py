@@ -391,7 +391,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--c2-url",
         type=str,
-        default="http://127.0.0.1:5050",
+        default=os.getenv("C2_URL", "http://127.0.0.1:5050"),
         help="Supervisory C2 REST API endpoint",
     )
     parser.add_argument(
