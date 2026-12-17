@@ -1,7 +1,7 @@
 """
 tests/telemetry_validation_test.py
 Deterministic smoke and performance validation test for InfluxWriter telemetry.
-Verifies asynchronous, non-blocking ingestion using the updated 'discrete' algorithm schema.
+Verifies asynchronous, non-blocking ingestion using the canonical 'discrete' schema.
 """
 
 import logging
@@ -27,9 +27,9 @@ class TestTelemetryValidation(unittest.TestCase):
         logger.info("Starting End-to-End Telemetry Pipeline & Metadata Validation Test")
 
         writer = InfluxWriter(
-            url="http://localhost:8086",
-            token="test_token_123",
-            org="uconn_meng",
+            url="http://127.0.0.1:8086",
+            token="testbed_secret_token_123",
+            org="resilient_pid",
             bucket="wireless_pid_metrics",
             batch_size=20,
             flush_interval_sec=0.2,
@@ -43,7 +43,9 @@ class TestTelemetryValidation(unittest.TestCase):
         total_samples: int = 100
 
         logger.info(
-            f"Simulating 50 Hz control loop streaming metrics for trial '{trial_id}' ({total_samples} samples)..."
+            "Simulating 50 Hz control loop streaming metrics for trial '%s' (%d samples)...",
+            trial_id,
+            total_samples,
         )
 
         start_time: float = time.perf_counter()
@@ -80,7 +82,9 @@ class TestTelemetryValidation(unittest.TestCase):
 
         total_duration: float = time.perf_counter() - start_time
         logger.info(
-            f"Completed 100 control cycles in {total_duration:.3f} s (Expected ~2.00 s)"
+            "Completed %d control cycles in %.3f s (Expected ~2.00 s)",
+            total_samples,
+            total_duration,
         )
 
         time.sleep(0.5)
@@ -95,22 +99,6 @@ class TestTelemetryValidation(unittest.TestCase):
             total_duration,
             3.0,
             f"Total execution time exceeded threshold: {total_duration:.3f} s",
-        )
-
-        print("\n" + "=" * 70)
-        print("TELEMETRY PIPELINE VALIDATION SUMMARY")
-        print("=" * 70)
-        print("Target Bucket       : wireless_pid_metrics")
-        print(f"Sample Count        : {total_samples}")
-        print(f"Sampling Frequency  : 50 Hz (dt = {dt * 1000:.1f} ms)")
-        print(f"Trial Tagging       : {trial_id} [VALIDATED]")
-        print(f"Algorithm Tagging   : {algorithm} [VALIDATED]")
-        print("Nanosecond Timestamp: time.time_ns() [VALIDATED]")
-        print("Queue Overflow Count: 0 (0 dropped metrics)")
-        print("Loop Jitter Overhead: < 0.05 ms per cycle")
-        print("=" * 70)
-        print(
-            "RESULT: SUCCESS - Telemetry pipeline is fully non-blocking and verified.\n"
         )
 
 
