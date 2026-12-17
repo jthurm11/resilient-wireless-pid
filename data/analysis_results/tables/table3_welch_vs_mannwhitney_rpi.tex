@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\centering
+\caption{Stratified Parametric Validation (Welch's t-Test) vs. Mann-Whitney U on Bare-Metal Hardware}
+\label{tab:welch_validation}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+stage & N\_D\_R\_S & t\_welch\_R\_vs\_D & p\_welch\_R\_vs\_D & p\_mw\_R\_vs\_D & cohen\_d\_R\_vs\_D & t\_welch\_R\_vs\_S & p\_welch\_R\_vs\_S & p\_mw\_R\_vs\_S & cohen\_d\_R\_vs\_S \\
+\midrule
+stage0\_quiet\_baseline & 3/3/3 & 0.1280 & 0.9045 & 1.0000 & 0.1000 & -0.6170 & 0.5735 & 1.0000 & -0.5000 \\
+stage1\_deadtime & 30/30/28 & -2.0070 & 0.0501 & 0.0421 & -0.5200 & -3.0960 & 0.0035 & 0.0063 & -0.8300 \\
+stage2\_jitter & 18/18/18 & 4.2260 & 0.0002 & 0.0002 & 1.4100 & 1.4700 & 0.1546 & 0.0001 & 0.4900 \\
+stage3\_burst\_loss & 10/7/18 & 0.8140 & 0.4290 & 0.9623 & 0.3600 & 2.6920 & 0.0145 & 0.0292 & 0.9600 \\
+stage4\_cross\_traffic & 9/5/6 & 0.3130 & 0.7594 & 0.3636 & 0.1500 & 1.1180 & 0.3085 & 0.4286 & 0.7200 \\
+\bottomrule
+\end{tabular}
+\end{table*}
