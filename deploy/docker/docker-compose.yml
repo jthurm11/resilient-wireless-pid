@@ -57,7 +57,7 @@ services:
       start_period: 5s
 
   grafana:
-    image: grafana/grafana-oss:latest
+    image: grafana/grafana-oss:11.4.0
     container_name: dcs-grafana
     network_mode: "service:dcs-ctrl-node"
     depends_on:
