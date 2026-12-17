@@ -10,6 +10,7 @@ networks:
 services:
   # NODE 1: dcs-ctrl-node (Shared Pod Namespace: 10.10.10.1)
   dcs-ctrl-node:
+    image: resilient-wireless-pid:latest
     build:
       context: ../../
       dockerfile: deploy/docker/Dockerfile
@@ -67,6 +68,7 @@ services:
       - ../../configs/grafana/dashboards:/var/lib/grafana/dashboards:ro
 
   controller:
+    image: resilient-wireless-pid:latest
     build:
       context: ../../
       dockerfile: deploy/docker/Dockerfile
@@ -91,6 +93,7 @@ services:
 
   # NODE 2: dcs-plant-node (Independent Namespace: 10.10.10.2)
   dcs-plant-node:
+    image: resilient-wireless-pid:latest
     build:
       context: ../../
       dockerfile: deploy/docker/Dockerfile

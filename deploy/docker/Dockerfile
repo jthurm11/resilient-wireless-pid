@@ -31,9 +31,7 @@ WORKDIR /opt/resilient-wireless-pid
 COPY requirements.txt ./
 RUN pip install -r requirements.txt
 
-# Copy entrypoint wrapper before local source
-COPY deploy/docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+COPY --chmod=755 deploy/docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 # Copy manifests and source tree, then install console scripts in editable mode
 COPY pyproject.toml ./
