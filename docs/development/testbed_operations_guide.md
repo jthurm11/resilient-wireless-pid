@@ -312,7 +312,7 @@ pct exec 202 -- systemctl reset-failed dcs-iperf 2>/dev/null || true
 
 ---
 
-## 4. Post-Processing & Data Retrieval
+## 3. Post-Processing & Data Retrieval
 
 **Context:** Local Analysis Workstation; Root Path: Repository Root
 
@@ -347,7 +347,7 @@ python3 scripts/analysis/curate_telemetry.py \
 
 ---
 
-## 5. System Decommissioning & Teardown
+## 4. System Decommissioning & Teardown
 
 **Context:** Target Controller Node / Container
 
