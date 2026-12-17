@@ -22,7 +22,7 @@ All provisioning, health verification, and teardown workflows are managed throug
 
 ```text
 Usage:
-  ./scripts/infra/virtual_manager.sh [docker|lxc] {create|destroy|status} [options]
+  ./scripts/infra/virtual_manager.sh [docker|lxc|lxc-guest] {create|destroy|status|sync} [options] [branch]
 
 ```
 
