@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\caption{Bare-Metal Hardware Cyber-Physical KPI Dependency Edges (|r| >= 0.40)}
+\label{tab:networkx_topology}
+\begin{tabular}{llrl}
+\toprule
+node\_a & node\_b & pearson\_r & direction \\
+\midrule
+iae & itae & 0.9920 & positive \\
+rmse & iae & 0.9860 & positive \\
+rmse & itae & 0.9830 & positive \\
+rtt\_mean\_ms & loss\_obs\_pct & -0.7370 & negative \\
+rmse & u\_variance & 0.6880 & positive \\
+itae & u\_variance & 0.6480 & positive \\
+iae & u\_variance & 0.6350 & positive \\
+u\_variance & u\_delta\_rms & 0.4930 & positive \\
+rmse & u\_delta\_rms & 0.4470 & positive \\
+iae & u\_delta\_rms & 0.4430 & positive \\
+itae & rtt\_mean\_ms & -0.4310 & negative \\
+rmse & rtt\_mean\_ms & -0.4270 & negative \\
+iae & rtt\_mean\_ms & -0.4200 & negative \\
+itae & u\_delta\_rms & 0.4190 & positive \\
+itae & loss\_obs\_pct & 0.4070 & positive \\
+\bottomrule
+\end{tabular}
+\end{table*}

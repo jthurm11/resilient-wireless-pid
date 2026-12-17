@@ -191,7 +191,7 @@ class ControllerRuntime:
         self._stop_event = threading.Event()
 
         self.telemetry = InfluxWriter(
-            url=os.getenv("INFLUXDB_URL", "http://localhost:8086"),
+            url=os.getenv("INFLUXDB_URL", "http://127.0.0.1:8086"),
             token=os.getenv("INFLUXDB_TOKEN", "testbed_secret_token_123"),
             org=os.getenv("INFLUXDB_ORG", "resilient_pid"),
             bucket=os.getenv("INFLUXDB_BUCKET", "wireless_pid_metrics"),

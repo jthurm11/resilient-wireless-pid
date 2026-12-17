@@ -2,8 +2,8 @@
 """
 scripts/test/run_sweeps.py
 Automated network impairment parameter sweep orchestrator.
-Refactored to integrate TrafficControlWrapper while preserving InfluxDB telemetry
-extraction and strict trial vector matrix specifications.
+Coordinates kernel-level tc/netem shaping, C2 REST state transitions,
+and synchronized InfluxDB telemetry extraction across Stages 1-3.
 """
 
 import argparse
@@ -184,6 +184,12 @@ class SweepOrchestrator:
             if not df.empty:
                 if "algorithm" in df.columns:
                     df["algorithm"] = df["algorithm"].replace({"baseline": "discrete"})
+
+                # Populate calibrated acrylic column geometry and zero cross-traffic metadata
+                df["tube_type"] = "acrylic"
+                df["tube_length_cm"] = 45.085
+                df["tube_inner_dia_mm"] = 51.0
+                df["adversary_rate_kbps"] = 0
 
                 canonical_cols = [
                     "_time",

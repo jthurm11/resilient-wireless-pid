@@ -41,7 +41,7 @@ Use InfluxDB directly for rapid ingest validation and raw time-series inspection
 
 * **Bucket**: Select `wireless_pid_metrics`.
 * **_measurement**: Select `control_telemetry`.
-* **_field**: Select `process_variable`, `setpoint`, and `control_effort`.
+* **_field**: Select `process_variable`, `setpoint`, and `control_signal`.
 
 3. **Inspect Output**: Select a target window (e.g., `Past 5m`) and click **Submit**.
 4. **Script Mode (Flux)**: Click **Script Editor** to query specific experimental trial IDs:

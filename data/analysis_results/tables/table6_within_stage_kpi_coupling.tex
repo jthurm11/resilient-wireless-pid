@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\caption{Bare-Metal Hardware Within-Stage Key Performance Indicator Coupling}
+\label{tab:within_stage_kpi}
+\begin{tabular}{llrrrlrrl}
+\toprule
+stage & kpi\_pair & N & pearson\_r & p\_pearson & sig\_r & spearman\_rho & p\_spearman & sig\_rho \\
+\midrule
+stage0\_quiet\_baseline & RMSE <-> Var(u) & 9 & 0.8412 & 0.0045 & ** & 0.8167 & 0.0072 & ** \\
+stage0\_quiet\_baseline & RMSE <-> u\_delta\_rms & 9 & 0.8006 & 0.0095 & ** & 0.7833 & 0.0125 & * \\
+stage0\_quiet\_baseline & Var(u) <-> u\_delta\_rms & 9 & 0.7814 & 0.0129 & * & 0.7000 & 0.0358 & * \\
+stage1\_deadtime & RMSE <-> Var(u) & 88 & 0.7837 & 0.0000 & *** & 0.7243 & 0.0000 & *** \\
+stage1\_deadtime & RMSE <-> u\_delta\_rms & 88 & 0.5251 & 0.0000 & *** & 0.4365 & 0.0000 & *** \\
+stage1\_deadtime & Var(u) <-> u\_delta\_rms & 88 & 0.7236 & 0.0000 & *** & 0.8094 & 0.0000 & *** \\
+stage2\_jitter & RMSE <-> Var(u) & 54 & 0.7136 & 0.0000 & *** & 0.6072 & 0.0000 & *** \\
+stage2\_jitter & RMSE <-> u\_delta\_rms & 54 & 0.8154 & 0.0000 & *** & 0.7907 & 0.0000 & *** \\
+stage2\_jitter & Var(u) <-> u\_delta\_rms & 54 & 0.4035 & 0.0025 & ** & 0.6858 & 0.0000 & *** \\
+stage3\_burst\_loss & RMSE <-> Var(u) & 35 & 0.4771 & 0.0038 & ** & 0.1622 & 0.3519 & ns \\
+stage3\_burst\_loss & RMSE <-> u\_delta\_rms & 35 & -0.1367 & 0.4336 & ns & -0.0297 & 0.8655 & ns \\
+stage3\_burst\_loss & Var(u) <-> u\_delta\_rms & 35 & 0.3620 & 0.0326 & * & 0.8924 & 0.0000 & *** \\
+stage4\_cross\_traffic & RMSE <-> Var(u) & 20 & 0.7111 & 0.0004 & *** & 0.8421 & 0.0000 & *** \\
+stage4\_cross\_traffic & RMSE <-> u\_delta\_rms & 20 & -0.5236 & 0.0178 & * & -0.2842 & 0.2246 & ns \\
+stage4\_cross\_traffic & Var(u) <-> u\_delta\_rms & 20 & -0.5500 & 0.0120 & * & 0.0000 & 1.0000 & ns \\
+\bottomrule
+\end{tabular}
+\end{table*}

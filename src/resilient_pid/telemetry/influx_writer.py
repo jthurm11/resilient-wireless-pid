@@ -1,3 +1,11 @@
+#!/usr/bin/env python3
+"""
+src/resilient_pid/telemetry/influx_writer.py
+Thread-safe, non-blocking asynchronous telemetry writer for InfluxDB v2.
+Buffers control loop metrics in memory and flushes line-protocol batches
+on a background worker thread to isolate database I/O from 20 Hz loop deadlines.
+"""
+
 import logging
 import os
 import queue
@@ -19,7 +27,7 @@ class InfluxWriter:
 
     def __init__(
         self,
-        url: str = os.getenv("INFLUXDB_URL", "http://localhost:8086"),
+        url: str = os.getenv("INFLUXDB_URL", "http://127.0.0.1:8086"),
         token: str = os.getenv("INFLUXDB_TOKEN", "testbed_secret_token_123"),
         org: str = os.getenv("INFLUXDB_ORG", "resilient_pid"),
         bucket: str = os.getenv("INFLUXDB_BUCKET", "wireless_pid_metrics"),
@@ -36,7 +44,7 @@ class InfluxWriter:
         self.flush_interval_sec = flush_interval_sec
         self.dry_run = dry_run
 
-        self.environment: str = os.getenv("DCS_ENV", "bare_metal").lower()
+        self.environment: str = os.getenv("DCS_ENV", "hardware_rpi").lower()
 
         self._queue: queue.Queue[dict[str, Any]] = queue.Queue(maxsize=max_queue_size)
         self._active: bool = False
@@ -61,10 +69,14 @@ class InfluxWriter:
             # Asynchronous write mode ensures worker loops never stall the pipeline
             self._write_api = self._client.write_api(write_options=ASYNCHRONOUS)
             logger.info(
-                f"Connected to InfluxDB at {self.url} (Org: {self.org}, Bucket: {self.bucket}, Env: {self.environment})"
+                "Connected to InfluxDB at %s (Org: %s, Bucket: %s, Env: %s)",
+                self.url,
+                self.org,
+                self.bucket,
+                self.environment,
             )
         except Exception as e:
-            logger.error(f"Failed to connect to InfluxDB at {self.url}: {e}")
+            logger.error("Failed to connect to InfluxDB at %s: %s", self.url, e)
             self.dry_run = True
 
     def start(self) -> None:
@@ -89,7 +101,7 @@ class InfluxWriter:
             try:
                 self._client.close()
             except Exception as e:
-                logger.error(f"Error closing InfluxDB client: {e}")
+                logger.error("Error closing InfluxDB client: %s", e)
 
     def log_control_metrics(
         self,
@@ -185,4 +197,4 @@ class InfluxWriter:
         try:
             self._write_api.write(bucket=self.bucket, org=self.org, record=points)
         except Exception as e:
-            logger.error(f"Error writing batch to InfluxDB: {e}")
+            logger.error("Error writing batch to InfluxDB: %s", e)

@@ -4,7 +4,6 @@
 set -Eeuo pipefail
 
 # ANSI Palette
-BL="\033[36m"
 GN="\033[1;92m"
 YW="\033[33m"
 RD="\033[01;31m"
@@ -80,7 +79,7 @@ case "$ACTION" in
 
   sp|setpoint)
     VAL="${ARG:-50.0}"
-    msg_info "Dispatching setpoint target: ${VAL}% to ${C2_URL}"
+    msg_info "Dispatching setpoint target: ${VAL}\% to${C2_URL}"
     curl -sf -X POST "${C2_URL}/api/control" \
       -H "Content-Type: application/json" \
       -d "{\"is_running\": true, \"setpoint\": ${VAL}}" | python3 -m json.tool
@@ -88,7 +87,7 @@ case "$ACTION" in
 
   algo|mode)
     MODE="${ARG:-discrete}"
-    msg_info "Switching active control law: ${MODE} on ${C2_URL}"
+    msg_info "Switching active control law: ${MODE} on${C2_URL}"
     curl -sf -X POST "${C2_URL}/api/control" \
       -H "Content-Type: application/json" \
       -d "{\"is_running\": true, \"algorithm\": \"${MODE}\"}" | python3 -m json.tool
@@ -96,7 +95,7 @@ case "$ACTION" in
 
   start)
     TRIAL="${ARG:-trial_$(date +%s)}"
-    msg_info "Initializing experiment trial: ${TRIAL} on ${C2_URL}"
+    msg_info "Initializing experiment trial: ${TRIAL} on${C2_URL}"
     curl -sf -X POST "${C2_URL}/api/control" \
       -H "Content-Type: application/json" \
       -d "{\"is_running\": true, \"trial_id\": \"${TRIAL}\"}" | python3 -m json.tool

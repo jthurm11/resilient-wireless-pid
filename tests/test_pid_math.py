@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-test_pid_math.py
+tests/test_pid_math.py
 Unit tests verifying control mathematics, delay buffers, anti-windup clamping,
 takeoff windup discharge, zero-delay bypass, and loss-hold logic across
 DiscretePID, SmithPredictor, and ResilientPID.
@@ -29,10 +29,7 @@ except ImportError:
 class TestControlMathematics(unittest.TestCase):
     """Mathematical and interface regression tests for controller classes."""
 
-    # =========================================================================
     # 1. DiscretePID Tests
-    # =========================================================================
-
     def test_discrete_pid_hover_feedforward_at_zero_error(self):
         """Verify that with zero error and no integral, output equals hover bias."""
         cfg = PIDConfig(ff_hover=33.5, kp=0.16, ki=0.022, kd=0.15)
@@ -134,10 +131,7 @@ class TestControlMathematics(unittest.TestCase):
         self.assertFalse(pid._liftoff_armed)
         self.assertEqual(pid._floor_confirm_count, 0)
 
-    # =========================================================================
     # 2. SmithPredictor Tests
-    # =========================================================================
-
     def test_smith_predictor_delay_buffer_sizing(self):
         """Verify circular delay buffer capacity matches target dead time steps."""
         dt = 0.05
@@ -213,10 +207,7 @@ class TestControlMathematics(unittest.TestCase):
         self.assertEqual(sp.model.u_2, 0.0)
         self.assertTrue(all(val == 0.0 for val in sp.delay_buffer))
 
-    # =========================================================================
     # 3. ResilientPID Tests
-    # =========================================================================
-
     def test_resilient_pid_nominal_execution(self):
         """Verify nominal tracking step updates observer state within operational bounds."""
         cfg = PIDConfig(kp=0.35, ki=0.12, kd=0.06, dt=0.05)
@@ -275,10 +266,7 @@ class TestControlMathematics(unittest.TestCase):
         self.assertEqual(rpid.y_est, 0.0)
         self.assertEqual(rpid.model.y_1, 0.0)
 
-    # =========================================================================
     # 4. Polymorphic API Contract Test
-    # =========================================================================
-
     def test_polymorphic_controller_interface(self):
         """Verify unified update and reset invocation contracts across all controllers."""
         cfg = PIDConfig(dt=0.05)

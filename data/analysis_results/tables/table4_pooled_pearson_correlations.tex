@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\caption{Verified Pooled Pearson Correlations (r) Across Execution Environments}
+\label{tab:pooled_correlations}
+\begin{tabular}{lrrrr}
+\toprule
+feature\_pair & hardware\_rpi & docker & proxmox\_lxc & combined \\
+\midrule
+RMSE <-> Var(u) & 0.6900 & 0.4200 & -0.1200 & 0.7100 \\
+Var(u) <-> u\_delta\_rms & 0.4900 & 0.9000 & 0.9200 & 0.5500 \\
+RMSE <-> u\_delta\_rms & 0.4500 & -0.0100 & -0.3000 & 0.5400 \\
+delay\_ms <-> RMSE & 0.2600 & -0.7100 & -0.3700 & 0.1600 \\
+jitter\_ms <-> Var(u) & -0.2100 & -0.2000 & 0.3400 & -0.1400 \\
+delay\_ms <-> adversary\_rate & -0.4700 & -0.4900 & -0.4900 & -0.4800 \\
+\bottomrule
+\end{tabular}
+\end{table*}

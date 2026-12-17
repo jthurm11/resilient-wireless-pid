@@ -39,8 +39,8 @@
               "options": {
                 "docker": { "text": "Docker", "color": "pink", "index": 0 },
                 "proxmox_lxc": { "text": "LXC", "color": "orange", "index": 1 },
-                "bare_metal": { "text": "Raspberry Pi", "color": "light-blue", "index": 2 },
-                "hardware": { "text": "Hardware", "color": "blue", "index": 3 }
+                "hardware_rpi": { "text": "Raspberry Pi", "color": "blue", "index": 2 },
+                "bare_metal": { "text": "Raspberry Pi", "color": "blue", "index": 3 }
               }
             }
           ]
@@ -150,7 +150,7 @@
       "targets": [
         {
           "datasource": { "type": "influxdb", "uid": "InfluxDB_Flux" },
-          "query": "from(bucket: \"wireless_pid_metrics\")\n  |> range(start: -1m)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"control_telemetry\")\n  |> filter(fn: (r) => r[\"_field\"] == \"rtt_ms\")\n  |> group()\n  |> aggregateWindow(every: 1s, fn: mean, createEmpty: false)\n  |> yield(name: \"rtt_trend\")"
+          "query": "from(bucket: \"wireless_pid_metrics\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"control_telemetry\")\n  |> filter(fn: (r) => r[\"_field\"] == \"rtt_ms\")\n  |> group()\n  |> aggregateWindow(every: 1s, fn: mean, createEmpty: false)\n  |> yield(name: \"rtt_trend\")"
         }
       ],
       "fieldConfig": {

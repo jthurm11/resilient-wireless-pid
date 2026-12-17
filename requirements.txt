@@ -1,7 +1,4 @@
-# ==============================================================================
-# requirements.txt
 # Core runtime dependencies for Resilient Wireless PID Distributed Control System
-# ==============================================================================
 
 # Telemetry & Non-Blocking Time-Series Pipeline
 influxdb-client>=1.36.0

@@ -177,7 +177,9 @@ class AdversaryTrafficController:
     def __init__(
         self,
         rate_kbps: int = 0,
-        server_host: str = os.getenv("DCS_PLANT_IP", "10.10.10.2"),
+        server_host: str = os.getenv(
+            "PLANT_IP", os.getenv("DCS_PLANT_IP", "10.10.10.2")
+        ),
         server_port: int = 5201,
         reverse: bool = True,
     ):
