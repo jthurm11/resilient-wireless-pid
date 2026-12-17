@@ -45,7 +45,7 @@ EOF
 
 print_usage() {
   cat <<EOF
-Usage: $0 [ctrl|plant] {create|destroy|status} [options]
+Usage: $0 [ctrl|plant] {create|destroy|status|sync} [options] [branch]
 
 Commands:
   create                Configure host networking, dependencies, and systemd units
@@ -96,9 +96,7 @@ parse_cli_arguments() {
         ACTION="$arg"
         ;;
       *)
-        if [ -z "$TARGET_ROLE" ] && [[ "$arg" =~ ^(ctrl|plant)$ ]]; then
-          TARGET_ROLE="$arg"
-        elif [ "$ACTION" == "sync" ]; then
+        if [ "$ACTION" == "sync" ]; then
           TARGET_BRANCH="${arg:-main}"
         else
           msg_error "Unknown argument: '$arg'. Run '$0 --help' for usage."
@@ -183,15 +181,15 @@ configure_secondary_network() {
   if command -v nmcli >/dev/null 2>&1 && systemctl is-active --quiet NetworkManager; then
     local conn_name
     conn_name="$(nmcli -t -f NAME,DEVICE connection show --active | grep ":${iface}$" | cut -d: -f1 | head -n 1 || true)"
-    
+
     if [ -n "$conn_name" ]; then
       # Pin the secondary static IP and ensure connection stability
       nmcli connection modify "$conn_name" +ipv4.addresses "${target_ip}/${DCS_SUBNET_MASK}" 2>/dev/null || true
-      
+
       # Hardening: Disable 802.11 powersave and randomize MAC scanning to prevent firm-lock
       nmcli connection modify "$conn_name" 802-11-wireless.powersave 2 2>/dev/null || true
       nmcli connection modify "$conn_name" wifi.scan-rand-mac-address 0 2>/dev/null || true
-      
+
       # Suppress DHCP renewal timeouts from tearing down static aliases
       nmcli connection modify "$conn_name" ipv4.may-fail yes 2>/dev/null || true
 
@@ -220,7 +218,7 @@ remove_secondary_network() {
   # Removes persistent interface configurations and flushes aliases.
   local iface
   iface="$(find_wifi_interface)"
-  
+
   msg_info "Flushing DCS subnet aliases from ${iface}"
   ip addr del "${CTRL_IP}/${DCS_SUBNET_MASK}" dev "$iface" 2>/dev/null || true
   ip addr del "${PLANT_IP}/${DCS_SUBNET_MASK}" dev "$iface" 2>/dev/null || true
@@ -245,7 +243,7 @@ configure_hostname() {
   local target_hostname="$1"
   msg_info "Setting system hostname to '${target_hostname}'"
   hostnamectl set-hostname "$target_hostname"
-  
+
   sed -i "s/127\.0\.1\.1.*/127.0.1.1\t${target_hostname}/g" /etc/hosts
   if ! grep -q "127.0.1.1" /etc/hosts; then
     echo -e "127.0.1.1\t${target_hostname}" >> /etc/hosts
@@ -270,7 +268,7 @@ enable_hardware_buses() {
       echo "dtparam=i2c_arm=on" >> "$config_txt"
     fi
   fi
-  
+
   if command -v dtparam >/dev/null 2>&1; then
     dtparam i2c_arm=on 2>/dev/null || true
   elif command -v dtoverlay >/dev/null 2>&1; then
@@ -296,7 +294,7 @@ install_docker_if_missing() {
   apt-get update -y >/dev/null 2>&1
   apt-get install -y --no-install-recommends ca-certificates curl gnupg >/dev/null 2>&1
   install -m 0755 -d /etc/apt/keyrings
-  
+
   if [ ! -f "/etc/apt/keyrings/docker.gpg" ]; then
     curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg --yes >/dev/null 2>&1
     chmod a+r /etc/apt/keyrings/docker.gpg
@@ -323,7 +321,7 @@ deploy_led_monitor() {
   [ "$role" == "ctrl" ] && peer_ip="$PLANT_IP" || peer_ip="$CTRL_IP"
 
   msg_info "Deploying hardware diagnostic LED monitor daemon"
-  
+
   cat <<EOF > /usr/local/bin/dcs-led-monitor.py
 #!/usr/bin/env python3
 """
@@ -407,7 +405,7 @@ provision_workspace() {
 
   if [ "$role" == "plant" ]; then
     # Hardware Plant requires SMBus (I2C) and the RPi.GPIO character shim
-    base_pkgs+=("python3-smbus2" "python3-rpi-lgpio" "i2c-tools" )
+    base_pkgs+=("python3-smbus2" "python3-rpi-lgpio" "i2c-tools")
   fi
 
   if [ "$ENABLE_LED_MONITOR" = true ]; then
@@ -435,7 +433,7 @@ deploy_node_service() {
   # Args: $1 (role: 'ctrl' or 'plant')
   local role="$1"
   local unit_name=""
-  
+
   if [ "$role" == "ctrl" ]; then
     unit_name="dcs-controller.service"
     install_docker_if_missing
@@ -453,7 +451,7 @@ Wants=network-online.target
 Type=simple
 User=root
 WorkingDirectory=${REPO_ROOT}
-Environment="DCS_ENV=bare_metal"
+Environment="DCS_ENV=hardware_rpi"
 ExecStart=${REPO_ROOT}/.venv/bin/run-controller --enable-ui
 Restart=on-failure
 RestartSec=5
@@ -476,7 +474,7 @@ Wants=network-online.target
 Type=simple
 User=root
 WorkingDirectory=${REPO_ROOT}
-Environment="DCS_ENV=bare_metal"
+Environment="DCS_ENV=hardware_rpi"
 ExecStart=${REPO_ROOT}/.venv/bin/run-plant --mode hardware --host 0.0.0.0 --port 5005 --tube-type acrylic
 Restart=on-failure
 RestartSec=3
@@ -509,7 +507,7 @@ action_create() {
   configure_hostname "$target_hostname"
   configure_secondary_network "$role"
   provision_workspace "$role"
-  
+
   if [ "$ENABLE_LED_MONITOR" = true ]; then
     deploy_led_monitor "$role"
   fi
@@ -529,7 +527,7 @@ action_create() {
 action_destroy() {
   # Decommissions DCS services, restores default hostname, and purges aliases.
   echo -e "${BOLD}Decommissioning Node and Purging DCS Configurations...${CL}"
-  
+
   for unit in dcs-controller.service dcs-plant.service dcs-led-monitor.service; do
     if systemctl is-active --quiet "$unit" || [ -f "/etc/systemd/system/${unit}" ]; then
       msg_info "Disabling ${unit}"
@@ -580,7 +578,7 @@ action_status() {
   echo -e "${BOLD}Bare-Metal DCS Node Diagnostic Report:${CL}\n"
   echo -e "${TAB}${BOLD}Active Node Role:${CL}     ${role^^}"
   echo -e "${TAB}${BOLD}Host System:${CL}          $(hostname) ($(uname -m))"
-  
+
   local ip_configured
   ip_configured="$(ip -4 -o addr show dev "$iface" | awk '$4 ~ /^10\.10\.10\.[12]\// {split($4, a, "/"); print a[1]}')"
   ip_configured="${ip_configured:-NONE}"
@@ -610,7 +608,7 @@ action_status() {
 }
 
 action_sync() {
-  # Synchronizes the bare-metal repository, reinstalls package, and restarts services[cite: 3].
+  # Synchronizes the bare-metal repository, reinstalls package, and restarts services.
   local role="$TARGET_ROLE"
   local unit_name="dcs-${role}.service"
   [ "$role" == "ctrl" ] && unit_name="dcs-controller.service"
@@ -618,7 +616,7 @@ action_sync() {
 
   echo -e "${BOLD}Synchronizing Node [Role: ${role^^}] to '${TARGET_BRANCH}'...${CL}"
   check_execution_environment
-  
+
   msg_info "Pulling latest changes for ${TARGET_BRANCH}"
   cd "$REPO_ROOT" || msg_error "Repository workspace not found at ${REPO_ROOT}"
   git fetch origin >/dev/null 2>&1
@@ -634,7 +632,7 @@ action_sync() {
 
   msg_info "Restarting ${unit_name}"
   systemctl restart "$unit_name" >/dev/null 2>&1
-  
+
   if [ "$role" == "ctrl" ]; then
     bash "${REPO_ROOT}/scripts/infra/telemetry_stack.sh" create --no-header >/dev/null 2>&1 || true
     msg_ok "Telemetry stack restarted"
