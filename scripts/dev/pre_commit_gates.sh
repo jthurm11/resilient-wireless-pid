@@ -220,7 +220,7 @@ main() {
   fi
 
   # Targeted Mode: bypass lint/format/type gates when running a specific test target or keyword
-  if [[ -n "${TEST_TARGET}" \vert{}\vert{} -n "${TEST_KEYWORD}" ]]; then
+  if [[ -n "${TEST_TARGET}" || -n "${TEST_KEYWORD}" ]]; then
     msg_warn "Targeted test execution requested. Bypassing Ruff formatters, linters, and Mypy audits."
     purge_transient_caches
     run_test_suites

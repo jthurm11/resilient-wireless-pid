@@ -23,8 +23,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # Semantic palette and constants (colorblind-safe redundant encoding)
 ALG_COLORS = {
-    "discrete": "#D62728",   # Firebrick Red
-    "smith": "#1F77B4",      # Cobalt Blue
+    "discrete": "#D62728",  # Firebrick Red
+    "smith": "#1F77B4",  # Cobalt Blue
     "resilient": "#2CA02C",  # Forest Green
 }
 ALG_SYMBOLS = {
@@ -123,7 +123,9 @@ def compute_trial_kpis(df: pd.DataFrame) -> pd.DataFrame:
                     if "impairment_label" in grp
                     else ""
                 ),
-                "delay_ms": float(grp["delay_ms"].iloc[0]) if "delay_ms" in grp else 0.0,
+                "delay_ms": float(grp["delay_ms"].iloc[0])
+                if "delay_ms" in grp
+                else 0.0,
                 "jitter_ms": (
                     float(grp["jitter_ms"].iloc[0]) if "jitter_ms" in grp else 0.0
                 ),
@@ -253,7 +255,9 @@ AVAILABLE_ENVS = sorted(DF_TRIALS["environment"].dropna().unique().tolist())
 AVAILABLE_STAGES = sorted(DF_TRIALS["stage"].dropna().unique().tolist())
 
 # Dash application layout (Deep Slate & Technical Blue aesthetic)
-app = dash.Dash(__name__, title="Resilient Wireless Control | Visual Analytics Workbench")
+app = dash.Dash(
+    __name__, title="Resilient Wireless Control | Visual Analytics Workbench"
+)
 
 CARD_STYLE = {
     "backgroundColor": "#FFFFFF",
@@ -285,11 +289,19 @@ app.layout = html.Div(
             children=[
                 html.H1(
                     "Resilient Wireless Control: Cyber-Physical Visual Analytics Workbench",
-                    style={"margin": "0 0 6px 0", "fontSize": "24px", "fontWeight": "700"},
+                    style={
+                        "margin": "0 0 6px 0",
+                        "fontSize": "24px",
+                        "fontWeight": "700",
+                    },
                 ),
                 html.P(
                     "Interactive Visual Analytics | 357-Trial 300s Corpus (2.15M Samples @ 20 Hz)",
-                    style={"margin": "0 0 6px 0", "color": "#94A3B8", "fontSize": "14px"},
+                    style={
+                        "margin": "0 0 6px 0",
+                        "color": "#94A3B8",
+                        "fontSize": "14px",
+                    },
                 ),
                 html.Div(
                     DATA_STATUS,
@@ -310,7 +322,11 @@ app.layout = html.Div(
                     children=[
                         html.H3(
                             "Global Context Filter Bar",
-                            style={"marginTop": "0", "color": "#0F172A", "fontSize": "16px"},
+                            style={
+                                "marginTop": "0",
+                                "color": "#0F172A",
+                                "fontSize": "16px",
+                            },
                         ),
                         html.Div(
                             style={
@@ -332,7 +348,10 @@ app.layout = html.Div(
                                         dcc.Dropdown(
                                             id="env-dropdown",
                                             options=[
-                                                {"label": ENV_LABELS.get(e, e), "value": e}
+                                                {
+                                                    "label": ENV_LABELS.get(e, e),
+                                                    "value": e,
+                                                }
                                                 for e in AVAILABLE_ENVS
                                             ],
                                             value=(
@@ -361,7 +380,10 @@ app.layout = html.Div(
                                         dcc.Dropdown(
                                             id="stage-dropdown",
                                             options=[
-                                                {"label": STAGE_LABELS.get(s, s), "value": s}
+                                                {
+                                                    "label": STAGE_LABELS.get(s, s),
+                                                    "value": s,
+                                                }
                                                 for s in AVAILABLE_STAGES
                                             ],
                                             value=(
@@ -390,8 +412,14 @@ app.layout = html.Div(
                                         dcc.Checklist(
                                             id="alg-checklist",
                                             options=[
-                                                {"label": " Discrete PID", "value": "discrete"},
-                                                {"label": " Smith Predictor", "value": "smith"},
+                                                {
+                                                    "label": " Discrete PID",
+                                                    "value": "discrete",
+                                                },
+                                                {
+                                                    "label": " Smith Predictor",
+                                                    "value": "smith",
+                                                },
                                                 {
                                                     "label": " Resilient Observer",
                                                     "value": "resilient",
@@ -399,7 +427,10 @@ app.layout = html.Div(
                                             ],
                                             value=ALG_ORDER,
                                             inline=True,
-                                            style={"marginTop": "8px", "fontSize": "13px"},
+                                            style={
+                                                "marginTop": "8px",
+                                                "fontSize": "13px",
+                                            },
                                             inputStyle={
                                                 "marginRight": "4px",
                                                 "marginLeft": "10px",
@@ -433,7 +464,11 @@ app.layout = html.Div(
                     children=[
                         html.H3(
                             "1. Stability Boundary Curves & 20 Hz Trajectory Inspector",
-                            style={"marginTop": "0", "color": "#0F172A", "fontSize": "17px"},
+                            style={
+                                "marginTop": "0",
+                                "color": "#0F172A",
+                                "fontSize": "17px",
+                            },
                         ),
                         html.Div(
                             style={
@@ -454,7 +489,11 @@ app.layout = html.Div(
                     children=[
                         html.H3(
                             "2. Distributional KDE Viewport & Stratified Nonparametric Inference",
-                            style={"marginTop": "0", "color": "#0F172A", "fontSize": "17px"},
+                            style={
+                                "marginTop": "0",
+                                "color": "#0F172A",
+                                "fontSize": "17px",
+                            },
                         ),
                         html.Div(
                             style={
@@ -474,12 +513,18 @@ app.layout = html.Div(
                                     children=[
                                         html.Label(
                                             "Target Metric",
-                                            style={"fontWeight": "600", "fontSize": "13px"},
+                                            style={
+                                                "fontWeight": "600",
+                                                "fontSize": "13px",
+                                            },
                                         ),
                                         dcc.RadioItems(
                                             id="kde-metric-radio",
                                             options=[
-                                                {"label": " Trial RMSE (%)", "value": "rmse"},
+                                                {
+                                                    "label": " Trial RMSE (%)",
+                                                    "value": "rmse",
+                                                },
                                                 {
                                                     "label": " Trial Var(u) (%²)",
                                                     "value": "u_variance",
@@ -502,7 +547,10 @@ app.layout = html.Div(
                                         ),
                                         html.Label(
                                             "KDE Bandwidth Estimator",
-                                            style={"fontWeight": "600", "fontSize": "13px"},
+                                            style={
+                                                "fontWeight": "600",
+                                                "fontSize": "13px",
+                                            },
                                         ),
                                         dcc.RadioItems(
                                             id="kde-bw-radio",
@@ -587,7 +635,10 @@ app.layout = html.Div(
                                     value="stage",
                                     inline=True,
                                     style={"fontSize": "13px", "fontWeight": "600"},
-                                    inputStyle={"marginLeft": "12px", "marginRight": "4px"},
+                                    inputStyle={
+                                        "marginLeft": "12px",
+                                        "marginRight": "4px",
+                                    },
                                 ),
                             ],
                         ),
@@ -610,7 +661,11 @@ app.layout = html.Div(
                     children=[
                         html.H3(
                             "4. Unsupervised Ward Linkage Clustering & KPI Phase-Space Explorer",
-                            style={"marginTop": "0", "color": "#0F172A", "fontSize": "17px"},
+                            style={
+                                "marginTop": "0",
+                                "color": "#0F172A",
+                                "fontSize": "17px",
+                            },
                         ),
                         html.Div(
                             style={
@@ -698,7 +753,9 @@ def update_panel_1(env_val, stage_val, algs, selected_trial):
             & (DF_TRIALS["stage"] == stage_val)
             & (DF_TRIALS["algorithm"].isin(algs))
         ]
-        x_col, x_label = STAGE_TREATMENT_COL.get(stage_val, ("delay_ms", "Treatment Level"))
+        x_col, x_label = STAGE_TREATMENT_COL.get(
+            stage_val, ("delay_ms", "Treatment Level")
+        )
 
         for alg in [a for a in ALG_ORDER if a in algs]:
             alg_df = sub[sub["algorithm"] == alg]
@@ -761,7 +818,9 @@ def update_panel_1(env_val, stage_val, algs, selected_trial):
             xaxis_title=x_label,
             yaxis_title="Tracking RMSE (%)",
             template="plotly_white",
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+            legend=dict(
+                orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1
+            ),
             margin=dict(l=50, r=20, t=60, b=45),
         )
     else:
@@ -831,7 +890,9 @@ def update_panel_1(env_val, stage_val, algs, selected_trial):
             template="plotly_white",
             height=420,
             margin=dict(l=50, r=20, t=60, b=40),
-            legend=dict(orientation="h", yanchor="bottom", y=1.04, xanchor="right", x=1),
+            legend=dict(
+                orientation="h", yanchor="bottom", y=1.04, xanchor="right", x=1
+            ),
         )
     else:
         fig_traj.update_layout(
@@ -860,7 +921,9 @@ def update_panel_1(env_val, stage_val, algs, selected_trial):
 def update_panel_2(env_val, stage_val, algs, metric_col, bw_choice):
     fig_kde = go.Figure()
     fig_vio = go.Figure()
-    stats_children = [html.P("Select at least 2 algorithms to run nonparametric tests.")]
+    stats_children = [
+        html.P("Select at least 2 algorithms to run nonparametric tests.")
+    ]
 
     if DF_TRIALS.empty or not env_val or not stage_val or not algs:
         return fig_kde, fig_vio, stats_children
@@ -903,7 +966,9 @@ def update_panel_2(env_val, stage_val, algs, metric_col, bw_choice):
 
         # SciPy Gaussian KDE evaluated on common grid
         if len(vals) >= 2 and np.std(vals) > 1e-9:
-            bw_arg = bw_choice if bw_choice in ("scott", "silverman") else float(bw_choice)
+            bw_arg = (
+                bw_choice if bw_choice in ("scott", "silverman") else float(bw_choice)
+            )
             kde = stats.gaussian_kde(vals, bw_method=bw_arg)
             y_dens = kde.evaluate(x_grid)
             fig_kde.add_trace(
@@ -1000,15 +1065,15 @@ def update_panel_3(env_val, stage_val, algs, corr_scope):
         scope_title = f"Within-Stage ({stage_val})"
     else:
         sub = DF_TRIALS[
-            (DF_TRIALS["environment"] == env_val)
-            & (DF_TRIALS["algorithm"].isin(algs))
+            (DF_TRIALS["environment"] == env_val) & (DF_TRIALS["algorithm"].isin(algs))
         ]
         scope_title = f"Pooled ({env_val})"
 
     avail_cols = [c for c in corr_cols if c in sub.columns and sub[c].nunique() > 1]
     if len(avail_cols) < 2 or len(sub) < 3:
         fig_hm.update_layout(
-            title="Insufficient variance for correlation matrix", template="plotly_white"
+            title="Insufficient variance for correlation matrix",
+            template="plotly_white",
         )
         fig_net.update_layout(
             title="Topology requires ≥ 2 varying metrics", template="plotly_white"
