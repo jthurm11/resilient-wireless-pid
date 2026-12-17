@@ -285,7 +285,8 @@ pve_fetch_template() {
 }
 
 pve_create_container() {
-  # Instantiates and starts an unprivileged LXC container attached to vmbr0 and vmbr1.
+  # Instantiates and starts a privileged LXC container (required for nested Docker and tc netem)
+  # attached to vmbr0 and ${DCS_BRIDGE}.
   # Args: $1 (ctid), $2 (hostname), $3 (internal_ip)
   local ctid="$1"
   local hostname="$2"
@@ -537,7 +538,7 @@ sync_lxc() {
         pip install -e . --no-deps
       " >/dev/null 2>&1
       msg_ok "CT ${ctid} code updated"
-      
+
       if [ "$ctid" -eq 201 ]; then
         pct exec 201 -- bash -c "
           systemctl restart dcs-controller.service
@@ -554,7 +555,7 @@ sync_lxc() {
 sync_lxc_guest() {
   # Executed locally inside an LXC guest container (e.g. via pct enter 201/202)
   echo -e "${BOLD}Synchronizing LXC Guest Environment to '${TARGET_BRANCH}'...${CL}"
-  
+
   local app_dir="${TARGET_DIR}"
   if [ ! -d "$app_dir" ]; then
     app_dir="$REPO_ROOT"
