@@ -5,9 +5,6 @@
 
 set -Eeuo pipefail
 
-# -----------------------------------------------------------------------------
-# Terminal ANSI Color & Formatting Constants
-# -----------------------------------------------------------------------------
 readonly YW="\033[33m"
 readonly BL="\033[36m"
 readonly RD="\033[01;31m"
@@ -16,9 +13,6 @@ readonly CL="\033[0m"
 readonly BOLD="\033[1m"
 readonly TAB="  "
 
-# -----------------------------------------------------------------------------
-# Global Execution State
-# -----------------------------------------------------------------------------
 SKIP_TESTS=0
 CLEAN_ONLY=0
 AUTO_STAGE=0
@@ -26,20 +20,14 @@ SHOW_HEADER=true
 TEST_TARGET=""
 TEST_KEYWORD=""
 
-# -----------------------------------------------------------------------------
-# Diagnostic Logging Primitives
-# -----------------------------------------------------------------------------
 msg_info()    { echo -e "${TAB}${YW}[INFO]${CL} $1..."; }
 msg_ok()      { echo -e "${TAB}${GN}[OK]${CL} $1"; }
 msg_warn()    { echo -e "${TAB}${YW}[WARN]${CL} $1"; }
 msg_error()   { echo -e "${TAB}${RD}[ERROR]${CL} $1" >&2; exit 1; }
 
-# -----------------------------------------------------------------------------
-# User Interface & Documentation
-# -----------------------------------------------------------------------------
 header_info() {
-  if [[ "${SHOW_HEADER}" == false ]]; then 
-    return 0 
+  if [[ "${SHOW_HEADER}" == false ]]; then
+    return 0
   fi
   cat <<"EOF"
     ____             _ _ _            __     ____  ________ 
@@ -71,9 +59,6 @@ print_usage() {
   printf "  -h, --help                   Display this help dialog and exit\n"
 }
 
-# -----------------------------------------------------------------------------
-# Function: parse_cli_arguments
-# -----------------------------------------------------------------------------
 parse_cli_arguments() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -120,9 +105,6 @@ parse_cli_arguments() {
   done
 }
 
-# -----------------------------------------------------------------------------
-# Function: resolve_workspace_root
-# -----------------------------------------------------------------------------
 resolve_workspace_root() {
   local repo_root
   if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -134,9 +116,6 @@ resolve_workspace_root() {
   cd "${repo_root}"
 }
 
-# -----------------------------------------------------------------------------
-# Function: verify_toolchain
-# -----------------------------------------------------------------------------
 verify_toolchain() {
   msg_info "Verifying development toolchain in active environment"
   local required_tools=("ruff" "mypy")
@@ -154,24 +133,13 @@ verify_toolchain() {
   msg_ok "Core toolchain verified (ruff, mypy)"
 }
 
-# -----------------------------------------------------------------------------
-# Function: purge_transient_caches
-# -----------------------------------------------------------------------------
 purge_transient_caches() {
   msg_info "Purging Python bytecode and temporary compiler caches"
-  
-  # Standardize directory purging
   find . -type d \( -name "__pycache__" -o -name ".pytest_cache" -o -name ".mypy_cache" -o -name ".ruff_cache" \) -prune -exec rm -rf {} + 2>/dev/null || true
-  
-  # Delete leftover bytecode and temporary OS metadata
   find . -type f \( -name "*.pyc" -o -name "*.pyo" -o -name "*~" -o -name ".DS_Store" \) -delete 2>/dev/null || true
-  
   msg_ok "Workspace cache purged successfully"
 }
 
-# -----------------------------------------------------------------------------
-# Function: run_ruff_lint_and_fix
-# -----------------------------------------------------------------------------
 run_ruff_lint_and_fix() {
   msg_info "Executing deterministic import sorting and linter autofixes (Ruff)"
   if ! ruff check --fix src/ tests/ scripts/; then
@@ -180,9 +148,6 @@ run_ruff_lint_and_fix() {
   msg_ok "Linter validation and import sorting passed"
 }
 
-# -----------------------------------------------------------------------------
-# Function: run_ruff_format
-# -----------------------------------------------------------------------------
 run_ruff_format() {
   msg_info "Enforcing PEP 8 / 88-character formatting standard (Ruff)"
   if ! ruff format src/ tests/ scripts/; then
@@ -190,7 +155,6 @@ run_ruff_format() {
   fi
   msg_ok "AST formatting standard enforced"
 
-  # Optional git re-staging for modified tracked files
   if [[ "${AUTO_STAGE}" -eq 1 ]]; then
     if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
       git add -u src/ tests/ scripts/
@@ -199,9 +163,6 @@ run_ruff_format() {
   fi
 }
 
-# -----------------------------------------------------------------------------
-# Function: run_static_type_analysis
-# -----------------------------------------------------------------------------
 run_static_type_analysis() {
   msg_info "Executing static type verification across package (Mypy)"
   if ! mypy src/; then
@@ -210,9 +171,6 @@ run_static_type_analysis() {
   msg_ok "Type signatures and generic constraints verified (Mypy)"
 }
 
-# -----------------------------------------------------------------------------
-# Function: run_test_suites
-# -----------------------------------------------------------------------------
 run_test_suites() {
   if [[ "${SKIP_TESTS}" -eq 1 ]]; then
     msg_warn "Unit test suite execution bypassed via CLI flag"
@@ -226,7 +184,7 @@ run_test_suites() {
     pytest_args+=("-k" "${TEST_KEYWORD}")
   fi
 
-  msg_info "Executing test execution vector -> [Target: ${target_path}${TEST_KEYWORD:+ | Filter: -k \"$TEST_KEYWORD\"}]"
+  msg_info "Executing test execution vector -> [Target: ${target_path}${TEST_KEYWORD:+ \vert{} Filter: -k \"$TEST_KEYWORD\"}]"
 
   if command -v pytest >/dev/null 2>&1; then
     if ! pytest "${target_path}" "${pytest_args[@]}"; then
@@ -237,7 +195,7 @@ run_test_suites() {
     if [[ -n "${TEST_KEYWORD}" ]]; then
       msg_error "Keyword filtering (-k) requires pytest. Install pytest or run full module via unittest."
     fi
-    # Format unittest target path (e.g. tests/test_pid_math.py -> tests.test_pid_math)
+    # Format unittest target path (e.g. tests/test_pid_math.py -> test_pid_math)
     local unittest_target
     unittest_target="${target_path%.py}"
     unittest_target="${unittest_target//\//.}"
@@ -250,9 +208,6 @@ run_test_suites() {
   msg_ok "All test assertions passed successfully"
 }
 
-# -----------------------------------------------------------------------------
-# Main Script Orchestrator
-# -----------------------------------------------------------------------------
 main() {
   parse_cli_arguments "$@"
   resolve_workspace_root
@@ -264,8 +219,8 @@ main() {
     exit 0
   fi
 
-  # Targeted Test Bypass: If testing a specific target or keyword, skip linting and formatting gates
-  if [[ -n "${TEST_TARGET}" || -n "${TEST_KEYWORD}" ]]; then
+  # Targeted Mode: bypass lint/format/type gates when running a specific test target or keyword
+  if [[ -n "${TEST_TARGET}" \vert{}\vert{} -n "${TEST_KEYWORD}" ]]; then
     msg_warn "Targeted test execution requested. Bypassing Ruff formatters, linters, and Mypy audits."
     purge_transient_caches
     run_test_suites
@@ -273,7 +228,6 @@ main() {
     exit 0
   fi
 
-  # Nominal Pre-Commit Quality Gate Pipeline
   verify_toolchain
   purge_transient_caches
   run_ruff_lint_and_fix
